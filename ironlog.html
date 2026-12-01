@@ -181,6 +181,68 @@
 <script>if("serviceWorker"in navigator){const c=`self.addEventListener("install",e=>{self.skipWaiting()});self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!=="ironlog-v6").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open("ironlog-v6").then(c=>c.put(e.request,cp)).catch(()=>{});return res}).catch(()=>caches.match(e.request)))})`;const b=new Blob([c],{type:"application/javascript"});navigator.serviceWorker.register(URL.createObjectURL(b))}</script>
 </head>
 <body>
+<style id="ilsplash-css">
+#ilsplash{position:fixed;inset:0;z-index:2147483000;background:#09090a;overflow:hidden;display:flex;align-items:center;justify-content:center;direction:ltr;font-family:Oswald,ILArabic,Barlow,sans-serif;transition:opacity .5s ease,transform .5s cubic-bezier(.6,0,.2,1);-webkit-tap-highlight-color:transparent}
+#ilsplash.out{opacity:0;transform:scale(1.35);pointer-events:none}
+#ilsplash *{box-sizing:border-box}
+.sp-bg{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 48%,rgba(255,61,56,.55) 0%,rgba(255,61,56,.12) 32%,transparent 62%);opacity:0;animation:ilsp-glow 2.6s ease-out .1s forwards}
+@keyframes ilsp-glow{0%{opacity:0;scale:.6}35%{opacity:1;scale:1}100%{opacity:.7;scale:1.15}}
+#ilsplash::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%)}
+.sp-lines{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sp-lines i{position:absolute;top:-30%;left:var(--l);width:var(--w);height:160%;background:linear-gradient(180deg,transparent,rgba(255,61,56,.85),transparent);rotate:18deg;translate:0 -130%;opacity:0;animation:ilsp-slash .9s cubic-bezier(.5,0,.2,1) var(--d) forwards}
+@keyframes ilsp-slash{0%{translate:0 -130%;opacity:0}20%{opacity:.9}100%{translate:0 130%;opacity:0}}
+.sp-ring{position:absolute;left:50%;top:48%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid #ff3d38;opacity:0;animation:ilsp-ring .9s cubic-bezier(.1,.7,.2,1) .9s forwards}
+.sp-ring.r2{border-color:#fff;border-width:2px;animation-delay:1.02s}
+@keyframes ilsp-ring{0%{opacity:.95;scale:.2}100%{opacity:0;scale:20}}
+.sp-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:ilsp-flash .35s ease-out .88s forwards}
+@keyframes ilsp-flash{0%{opacity:.55}100%{opacity:0}}
+.sp-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;animation:ilsp-shake .45s linear .88s}
+@keyframes ilsp-shake{0%,100%{translate:0 0}15%{translate:-9px 5px}30%{translate:8px -6px}45%{translate:-6px -3px}60%{translate:5px 4px}80%{translate:-2px 1px}}
+.sp-logo{position:relative;z-index:3;display:flex;font-size:clamp(60px,21vw,128px);line-height:1;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+.sp-logo span{display:flex}
+.sp-iron{color:#ff3d38;text-shadow:0 0 28px rgba(255,61,56,.65)}
+.sp-log{color:#fff;font-weight:300;margin-left:.12em}
+.sp-logo b{display:inline-block;font-weight:inherit;opacity:0;animation:ilsp-drop .6s cubic-bezier(.2,1.6,.3,1) both}
+.sp-iron b{--y:-150%;animation-delay:calc(.25s + var(--i)*.1s)}
+.sp-log b{--y:150%;animation-delay:calc(.55s + var(--i)*.1s)}
+@keyframes ilsp-drop{0%{opacity:0;transform:translateY(var(--y)) scale(1.7) rotate(calc(var(--i)*7deg - 10deg));filter:blur(14px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
+.sp-bw{position:relative;z-index:1;overflow:hidden;margin-top:6px;padding:4px 14px 10px}
+.sp-brutal{display:inline-block;background:#ff3d38;color:#fff;font-weight:700;font-size:clamp(18px,6.2vw,32px);letter-spacing:12px;padding:6px 8px 6px 20px;border-radius:6px;transform:translateY(-140%) skewX(-8deg);box-shadow:0 8px 28px rgba(255,61,56,.55);animation:ilsp-out .75s cubic-bezier(.2,1.5,.3,1) 1.3s forwards,ilsp-gl 1.1s steps(1) 2.1s,ilsp-ls .9s ease-out 1.3s forwards;position:relative;overflow:hidden}
+.sp-brutal::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);skew:-20deg;animation:ilsp-sh .8s ease-in-out 2.05s forwards}
+@keyframes ilsp-out{0%{transform:translateY(-140%) skewX(-8deg)}100%{transform:translateY(0) skewX(-8deg)}}
+@keyframes ilsp-ls{from{letter-spacing:34px;opacity:0}30%{opacity:1}to{letter-spacing:12px}}
+@keyframes ilsp-sh{to{left:130%}}
+@keyframes ilsp-gl{0%{translate:0 0}12%{translate:-6px 0;filter:hue-rotate(40deg)}24%{translate:7px 0}36%{translate:0 0;filter:none}48%{translate:-4px 0}60%,100%{translate:0 0}}
+.sp-sparks{position:absolute;left:50%;top:48%;z-index:2;pointer-events:none}
+.sp-sparks i{position:absolute;width:var(--s);height:var(--s);margin:-3px;border-radius:50%;background:var(--c);opacity:0;animation:ilsp-sp .85s cubic-bezier(.1,.8,.3,1) .9s forwards}
+@keyframes ilsp-sp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+.sp-tag{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);left:0;right:0;text-align:center;color:rgba(255,255,255,.35);font-size:11px;letter-spacing:6px;opacity:0;animation:ilsp-tg .6s ease 1.8s forwards}
+@keyframes ilsp-tg{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#ilsplash *,#ilsplash::after{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+<div id="ilsplash" aria-hidden="true">
+  <div class="sp-bg"></div>
+  <div class="sp-lines"><i style="--l:8%;--w:10px;--d:.1s"></i><i style="--l:28%;--w:26px;--d:.22s"></i><i style="--l:52%;--w:8px;--d:.05s"></i><i style="--l:70%;--w:30px;--d:.3s"></i><i style="--l:90%;--w:12px;--d:.16s"></i></div>
+  <div class="sp-ring"></div><div class="sp-ring r2"></div><div class="sp-flash"></div>
+  <div class="sp-stage">
+    <div class="sp-logo"><span class="sp-iron"><b style="--i:0">I</b><b style="--i:1">R</b><b style="--i:2">O</b><b style="--i:3">N</b></span><span class="sp-log"><b style="--i:0">L</b><b style="--i:1">O</b><b style="--i:2">G</b></span></div>
+    <div class="sp-bw"><div class="sp-brutal">BRUTAL</div></div>
+  </div>
+  <div class="sp-sparks" id="ilsp-sp"></div>
+  <div class="sp-tag">TRAIN HARD</div>
+</div>
+<script>
+(function(){var el=document.getElementById("ilsplash");if(!el)return;
+  var sp=document.getElementById("ilsp-sp"),C=["#ff3d38","#ff9800","#ffc107","#ffffff"],h="";
+  for(var i=0;i<26;i++){var a=Math.random()*6.283,d=90+Math.random()*190;h+='<i style="--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+Math.round(Math.sin(a)*d)+'px;--s:'+(3+Math.random()*6).toFixed(1)+'px;--c:'+C[i%4]+'"></i>'}
+  sp.innerHTML=h;
+  var done=0;function out(){if(done)return;done=1;el.classList.add("out");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);var c=document.getElementById("ilsplash-css");if(c&&c.parentNode)c.parentNode.removeChild(c)},560)}
+  setTimeout(function(){try{navigator.vibrate&&navigator.vibrate([35,40,20])}catch(e){}},900);
+  setTimeout(out,3100);
+  el.addEventListener("click",out);el.addEventListener("touchstart",out,{passive:true});
+})();
+</script>
+
   <div id="root"></div>
 <script>
 /* IronLog FX engine: confetti, tap rings, banners, sounds, number bumps */
@@ -2115,6 +2177,11 @@ var ACC=["#1ed760","#f037a5","#509bf5","#ff6437","#ffd23f","#af2896"];
 function pal(ov,n,s){s=s||{};var mono=!s.key,ink=false,p;if(mono){ink=!!s.tz||s.paper===false;var a=ACC[n%6],b=ACC[(n+2)%6];p=ink?["#0e0e0e","#efeadf",a,b]:["#efeadf","#0e0e0e",a,b]}else p=PAL[n%PAL.length];pv(ov,p);ov.classList.toggle("mono",mono);ov.classList.toggle("ink",ink);var w=document.createElement("div");w.className="ilw-wipe";w.style.background=p[0];ov.insertBefore(w,ov.firstChild);setTimeout(function(){ov.style.background=p[0];w.remove()},560);ov.querySelector(".ilw-shp").innerHTML=shapes();var sw=document.createElement("div");sw.className=s.key?"ilw-fl":"ilw-sw";if(!s.key)sw.style.background=p[2];ov.appendChild(sw);setTimeout(function(){sw.remove()},700)}
 function idb(cb){try{var r=indexedDB.open("ironlog_wrap",1);r.onupgradeneeded=function(){r.result.createObjectStore("s")};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
 function songPut(f,cb){idb(function(d){if(!d)return cb&&cb();var t=d.transaction("s","readwrite");t.objectStore("s").put(f,"song");t.oncomplete=function(){cb&&cb()}})}
+var ilxPH=[];
+function phPut(a,cb){idb(function(d){if(!d)return cb&&cb();var t=d.transaction("s","readwrite");t.objectStore("s").put(a,"photos");t.oncomplete=function(){cb&&cb()}})}
+function phGet(cb){idb(function(d){if(!d)return cb([]);var q=d.transaction("s").objectStore("s").get("photos");q.onsuccess=function(){cb(q.result||[])};q.onerror=function(){cb([])}})}
+function ilxT(t){t=Math.max(0,Math.floor(+t||0));return Math.floor(t/60)+":"+("0"+(t%60)).slice(-2)}
+function ilxNP(ov){var n="";try{n=localStorage.getItem("ironlog_song_name")||""}catch(e){}n=n.replace(/\.[a-z0-9]{2,4}$/i,"");var d=document.createElement("div");d.className="ilx-np";d.innerHTML='<span class="ilx-nb"><i></i><i></i><i></i></span><span class="ilx-nt'+(n.length>16?" mq":"")+'"><b>'+esc(n||"IronLog")+'</b></span>';ov.appendChild(d)}
 function songGet(cb){idb(function(d){if(!d)return cb(null);var q=d.transaction("s").objectStore("s").get("song");q.onsuccess=function(){cb(q.result||null)};q.onerror=function(){cb(null)}})}
 function ss(s){var m=String(s||"").split(":").map(Number);return m.length>1?(m[0]||0)*60+(m[1]||0):(m[0]||0)}
 function playSong(au,st,ov){var AC=window.AudioContext||window.webkitAudioContext,ctx,gn,an,began=0;
@@ -2155,6 +2222,12 @@ function build(R){
   S.push(sl(["#0f9b8e","#0b3d91"],"📅","في الرحلة دي",cu(R.days," يوم"),"تمرين فعلي","جمّعت "+nf(R.sets)+" مجموعة و "+nf(R.reps)+" عدة 🔥"));
   var v=objFor(R.vol,2,300);
   S.push(sl(["#ff9800","#b71c1c"],v.o[1],"إجمالي اللي رفعته",cu(R.vol," كجم"),"ده بيساوي حوالي "+v.n+" × "+v.o[0],"يعني "+nf(R.vol/0.45359237)+" باوند 😄 كل عدة اتحسبت",1));
+  if(dv.length){var bd=dv.slice().sort(function(a,b){return b[1]-a[1]})[0],bo=objFor(bd[1],1,300);S.push(sl(["#d50000","#ff6d00"],"🌋","أتقل يوم في حياتك",cu(bd[1]," كجم"),dt(bd[0]),"يعني حوالي "+bo.n+" × "+bo.o[0]+" "+bo.o[1]+" في يوم واحد 😳",1));
+  var stc=0,stb=0,pd=null;dv.forEach(function(x){var t=x[0].split("-"),d0=Date.UTC(+t[0],+t[1]-1,+t[2])/864e5;if(pd!==null&&d0-pd<=2)stc++;else stc=1;if(stc>stb)stb=stc;pd=d0});
+  if(stb>2)S.push(sl(["#ff6f00","#d50000"],"🔥","أطول سلسلة التزام",cu(stb," تمرينة"),"ورا بعض من غير ما تقطع أكتر من يوم راحة","ده اللي بيفرّق الناس عن بعض 💪",1));
+  var mm={};dv.forEach(function(x){var k=x[0].slice(0,7);mm[k]=(mm[k]||0)+x[1]});var mk2=Object.keys(mm).sort();
+  if(mk2.length>1){var mxv=Math.max.apply(null,mk2.map(function(k){return mm[k]})),bm=mk2.filter(function(k){return mm[k]===mxv})[0];
+    S.push(sl(["#1565c0","#00e5ff"],"📊","شهر ورا شهر","","حجم تمرينك في كل شهر","أقوى شهر: "+MN[+bm.slice(5,7)-1]+" — "+nf(mxv)+" كجم 🔥",1,'<div class="ilx-bars">'+mk2.slice(-8).map(function(k,i){return '<div><i style="--h:'+Math.max(8,Math.round(mm[k]/mxv*100))+'%;animation-delay:'+(.5+i*.12)+'s"></i><span>'+MN[+k.slice(5,7)-1].slice(0,3)+'</span></div>'}).join("")+'</div>'))}}
   var tl=Object.keys(R.ex).map(function(k){return R.ex[k]}).sort(function(a,b){return b.top-a.top}).slice(0,5);
   if(tl.length)S.push(sl(["#1a237e","#00acc1"],"🏆","أتقل أوزانك (الأصلي والمبدّل)","",tl[0].name,"",0,tl.map(function(e){return row(esc(e.name),wt(e.top,e.lb*2>e.sets))}).join("")));
   var I=[],bw=R.bw,ex=Object.keys(R.ex).map(function(k){return R.ex[k]});
@@ -2204,19 +2277,24 @@ function build(R){
   [["chest","الصدر"],["waist","الخصر"]].forEach(function(x){if(R.m0&&R.m1&&R.m0[x[0]]&&R.m1[x[0]])cm+=row(x[1],R.m0[x[0]]+" → "+R.m1[x[0]]+" سم")});
   S.push(sl(["#141414","#5d4037"],"📸","فاكر الصورة دي؟","","كان نفسك تلبس ده وإنت مرتاح في جسمك","وكل يوم جيت فيه الچيم كان خطوة ليها 🤍",1,'<div class="ilw-dr"><img src="'+dr+'"></div>'));
   S.push(sl(["#ff6f00","#d500f9"],"🥹","ودلوقتي","تلبسه وإنت واثق","كل عدة وكل مجموعة وكل يوم جيت فيه كانوا عشان اللحظة دي","فخور بيك. بجد.",2,cm));
+  var PHs=ilxPH.slice(0,10);
+  if(PHs.length){var CAP=["ده إنت 💪","الشغل بيبان 🔥","كل صورة حكاية 📸","لحظة متحفظة 🤍","الشكل بيتغير ⚡","فخور بيك 🥹"];
+    if(PHs.length>1)S.push(sl(PAL[0],"📸","ألبوم الرحلة","",PHs.length+" صور من الطريق","اتحفظوا هنا عشان تفتكرهم 🤍",1,'<div class="ilx-col n'+Math.min(6,PHs.length)+'">'+PHs.slice(0,6).map(function(u,i){return '<i style="--i:'+i+';--r:'+((i%2?1:-1)*(2+i*1.3)).toFixed(1)+'deg"><img src="'+u+'"></i>'}).join("")+'</div>'));
+    PHs.forEach(function(u,i){S.push(sl(PAL[0],["📷","✨","💪","🔥"][i%4],"لحظة "+(i+1)+" من "+PHs.length,"",CAP[i%CAP.length],"",1,'<div class="ilx-ph" style="--r:'+(i%2?3:-3)+'deg"><div class="ilx-pi"><div class="ilx-im"><img src="'+u+'"></div></div></div>'))})}
   [["hard","🌧️","أصعب يوم عدّيته","وكملت.. وده اللي فرّق 💪"],["proud","🏅","أكتر حاجة فخور بيها","تستاهل كل لحظة 🤍"],["next","🚀","وعدك للمرحلة الجاية","وإحنا هنشوفك وإنت بتنفّذه 🔥"]].forEach(function(x,i){var v=(Pp[x[0]]||"").trim();if(v)S.push(sl(PAL[0],x[1],x[2],"","«"+esc(v)+"»",x[3],1))});
   if(Pp.letter&&Pp.letter.trim())S.push(sl(["#004d40","#00bfa5"],"💌","رسالة من نفسك القديمة","","«"+esc(Pp.letter.trim())+"»","وإنت سمعت كلامها 🤝",1));
   if(Pp.thanks&&Pp.thanks.trim())S.push(sl(["#880e4f","#ff80ab"],"🤍","إهداء","الإنجاز ده إهداء لـ",esc(Pp.thanks.trim()),"",1));
   S.push(sl(["#00bfa5","#1de9b6"],"🧾","ملخص رحلتك","","","",2,'<div class="rcap"><div class="rh"><span>IRONLOG WRAPPED</span><span>'+R.to.slice(0,4)+'</span></div><div class="rs"><div><b>'+nf(R.days)+'</b><small>يوم</small></div><div><b>'+nf(R.sets)+'</b><small>مجموعة</small></div><div><b>'+nf(R.vol/1000)+'</b><small>طن</small></div></div>'+(ts.length?'<ol>'+ts.map(function(e,i){return '<li><em>'+(i+1)+'</em><span>'+esc(e.name)+'</span></li>'}).join("")+'</ol>':'')+'<div class="rt">'+(tt[tp]||"محارب الحديد")+' • '+lv+'</div></div>'));
   S.push(sl(["#ff3d38","#ffc107"],"🔥","شكرًا على الرحلة يا "+nm,"","ولو ضفت شهر جديد الرحلة هتكمل والملخص هيتأجل","",1,'<button class="ilw-btn" id="ilw-end">كمّل يا وحش 💪</button>'));
-  var PRE={"أتقل أوزانك":"إيه أتقل وزن رفعته؟","رحلة وزنك":"والميزان.. كان عامل إيه؟","أوزانك اللي زادت":"تفتكر زوّدت قد إيه؟","شخصيتك في الحديد":"وفي الآخر.. اتكوّن لقب ليك","فاكر الصورة دي":"فاكر الحلم اللي بدأت بيه؟","ودلوقتي":"وبعد كل ده...","إجمالي اللي رفعته":"تفتكر رفعت كام طن في الرحلة؟","في الرحلة دي":"كام يوم جيت فيهم فعلًا؟","أقوى نقطة عندك":"إيه أقوى حاجة فيك؟","أتقل مجموعة عملتها":"وأتقل مجموعة في حياتك؟","عمرك في الحديد":"بقالك قد إيه في الحديد؟","يوم الحديد بتاعك":"أنهي يوم بتحبه أكتر؟","جهازك المفضل":"تفتكر أنهي جهاز كسرت فيه أرقامك أكتر؟","أجهزتك الأكتر تشغيلًا":"أنهي جهاز كان بيتك التاني؟","هالة عضلاتك":"لو عضلاتك كانت ألوان.. هتبقى إزاي؟","ملخص رحلتك":"كارت واحد يلمّ الرحلة كلها"},O=[],PC=0;
+  var PRE={"أتقل أوزانك":"إيه أتقل وزن رفعته؟","رحلة وزنك":"والميزان.. كان عامل إيه؟","أوزانك اللي زادت":"تفتكر زوّدت قد إيه؟","شخصيتك في الحديد":"وفي الآخر.. اتكوّن لقب ليك","فاكر الصورة دي":"فاكر الحلم اللي بدأت بيه؟","ودلوقتي":"وبعد كل ده...","إجمالي اللي رفعته":"تفتكر رفعت كام طن في الرحلة؟","في الرحلة دي":"كام يوم جيت فيهم فعلًا؟","أقوى نقطة عندك":"إيه أقوى حاجة فيك؟","أتقل مجموعة عملتها":"وأتقل مجموعة في حياتك؟","عمرك في الحديد":"بقالك قد إيه في الحديد؟","يوم الحديد بتاعك":"أنهي يوم بتحبه أكتر؟","جهازك المفضل":"تفتكر أنهي جهاز كسرت فيه أرقامك أكتر؟","أجهزتك الأكتر تشغيلًا":"أنهي جهاز كان بيتك التاني؟","هالة عضلاتك":"لو عضلاتك كانت ألوان.. هتبقى إزاي؟","ملخص رحلتك":"كارت واحد يلمّ الرحلة كلها","ألبوم الرحلة":"وفي لحظات اتصورت على الطريق 📸","شهر ورا شهر":"شهر ورا شهر.. إزاي كان المنحنى؟","أتقل يوم في حياتك":"أتقل يوم عدّى عليك؟"},O=[],PC=0;
   S.forEach(function(s,i){var pk=null;Object.keys(PRE).forEach(function(k){if(s.html.indexOf(">"+k)>=0)pk=k});
     if(pk&&i>0){var t=sl(PAL[0],"👀","استعد","",PRE[pk],"3 · 2 · 1",0);t.dur=2800;t.tz=1;O.push(t);if(["أتقل أوزانك","رحلة وزنك","أوزانك اللي زادت","شخصيتك في الحديد","فاكر الصورة دي","ودلوقتي","جهازك المفضل","أجهزتك الأكتر تشغيلًا","ملخص رحلتك"].indexOf(pk)>=0)s.key=1}if(i===0||i===S.length-1)s.key=1;s.paper=(PC++%2===0);O.push(s)});
   return O}
 
-function openW(auto){
+function openW(auto){if(busy)return;phGet(function(a){ilxPH=a||[];openW0(auto)})}
+function openW0(auto){
   if(busy)return;var R=calc(),S=build(R);busy=true;var au=null;songGet(function(b){if(b){au=new Audio(URL.createObjectURL(b));au.preload="auto"}});var ov=document.createElement("div"),i=-1,tm=0,tm2=0,DUR=6000;
-  ov.className="ilw";ov.innerHTML='<div class="ilw-bars">'+S.map(function(){return '<div class="ilw-bar"><i></i></div>'}).join("")+'</div><button class="ilw-x">✕</button><div class="ilw-mag"></div><div class="ilw-shp"></div><div class="ilw-mq"><span>'+MQ+MQ+'</span></div><div class="ilw-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ilw-s"></div>';
+  ov.className="ilw";ov.innerHTML='<div class="ilw-bars">'+S.map(function(){return '<div class="ilw-bar"><i></i></div>'}).join("")+'</div><button class="ilw-x">✕</button><div class="ilw-mag"></div><div class="ilx-glow"></div><div class="ilw-shp"></div><div class="ilw-mq"><span>'+MQ+MQ+'</span></div><div class="ilw-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ilw-s"></div>';
   document.body.appendChild(ov);var box=ov.querySelector(".ilw-s"),bars=ov.querySelectorAll(".ilw-bar");
   function close(){clearTimeout(tm);clearTimeout(tm2);clearInterval(fxT);if(au){au.pause();au=null}ov.classList.add("bye");setTimeout(function(){ov.remove()},380);busy=false;if(auto)try{localStorage.setItem(KS,lastDayKey().key)}catch(e){}}
   function show(n){clearTimeout(tm);clearTimeout(tm2);ov.__want=null;if(n<0)n=0;if(n>=S.length)return;i=n;var s=S[n];pal(ov,n,s);duck(ov,s);
@@ -2229,14 +2307,14 @@ function openW(auto){
   ov.addEventListener("click",function(e){if(e.target.closest(".ilw-x")){close();return}if(e.target.closest("button")||ov.querySelector(".ilw-sp"))return;show(e.clientX<innerWidth*.33?i-1:i+1)});
   var sp=document.createElement("div");sp.className="ilw-sp";sp.innerHTML=stk("🎁")+'<div class="ilw-t">'+(R.name?esc(R.name)+"، ":"")+'ملخص رحلتك جاهز!</div><div class="ilw-m">'+R.nMonths+' شهور من الشغل.. وجه وقت الاحتفال</div><button class="ilw-btn">افتح الهدية 🎉</button>';
   ov.appendChild(sp);pv(ov,PAL[0]);ov.style.background=PAL[0][0];ov.querySelector(".ilw-shp").innerHTML=shapes();
-  sp.querySelector("button").onclick=function(e){e.stopPropagation();sp.style.animation="spout .45s ease-in forwards";setTimeout(function(){sp.remove()},450);if(au)playSong(au,ss(R.P.sstart),ov);else fan();buzz();try{ILFX.burst(innerWidth/2,innerHeight*.4,{n:80,power:14});ILFX.rain({n:90})}catch(x){}setTimeout(function(){show(0)},900)}}
+  sp.querySelector("button").onclick=function(e){e.stopPropagation();sp.style.animation="spout .45s ease-in forwards";setTimeout(function(){sp.remove()},450);if(au){playSong(au,ss(R.P.sstart),ov);ilxNP(ov)}else fan();buzz();try{ILFX.burst(innerWidth/2,innerHeight*.4,{n:80,power:14});ILFX.rain({n:90})}catch(x){}setTimeout(function(){show(0)},900)}}
 
 function form(box){
   var P=J(KP,{}),d=J("ironlog_v2",{})||{},wl=(d.weight||[]).slice().sort(function(a,b){return a.date<b.date?-1:1}),bw=wl.length?wl[wl.length-1].kg:0;
   function f(k,l,t){return '<div><label>'+l+'</label><input data-k="'+k+'" type="'+(t||"text")+'" inputmode="'+(t==="number"?"decimal":"text")+'" value="'+esc(P[k]==null?"":P[k])+'"></div>'}
   function sel(k,l,o){return '<div><label>'+l+'</label><select data-k="'+k+'">'+o.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join("")+'</select></div>'}
   function ta(k,l){return '<div><label>'+l+'</label><textarea data-k="'+k+'" rows="3">'+esc(P[k]==null?"":P[k])+'</textarea></div>'}
-  box.innerHTML='<h3>👤 بياناتي</h3><p>بتتحفظ على جهازك بس، والوزن بيتاخد لوحده من تبويب WEIGHT.</p><div class="g">'+f("name","الاسم")+f("birth","تاريخ الميلاد","date")+f("height","الطول (سم)","number")+f("tdur","مدة التمرين","number")+sel("tunit","بالـ",[["m","شهور"],["y","سنين"]])+f("days","أيام التمرين في الأسبوع","number")+sel("goal","هدفك",[["recomp","ريكومبوزيشن"],["bulk","تضخيم"],["cut","تنشيف"],["fit","لياقة"]])+'</div><h3 style="margin-top:18px">💛 من قلبك للاحتفالية</h3><p>بتظهر لك آخر يوم بس.</p><p style="color:#ffb74d">⚠️ احفظ براحتك قد ما تحب. ولما تخلص خالص دوس "احفظ واقفل نهائيًا" والشاشة دي تختفي.</p>'+ta("why","ليه بدأت الرحلة دي؟")+ta("hard","أصعب يوم عدّيته وكملت فيه")+ta("proud","أكتر حاجة فخور بيها")+ta("next","وعد للمرحلة الجاية")+ta("letter","رسالة لنفسك")+ta("thanks","الإنجاز ده إهداء لـ...")+'<label>صورة حلمك (اللبس أو الشكل اللي كان نفسك فيه — لو سبتها فاضية بتتحط الصورة الافتراضية)</label><input type="file" accept="image/*" id="ilp-img"><div id="ilp-prev"></div><label>🎵 أغنية الاحتفالية (ملف من عندك)</label><input type="file" accept=".mp3,.m4a,.wav,.ogg,.aac,audio/mpeg,audio/mp3,audio/x-m4a,audio/mp4,audio/wav,audio/ogg,audio/aac" id="ilp-song"><div id="ilp-sn" style="font-size:13px;color:#8fd19e;margin:4px 0"></div>'+f("sstart","تبدأ من (دقيقة:ثانية — مثال 1:05)")+'<div id="ilp-sum"></div><button id="ilp-s" style="background:#ff3d38;color:#fff">حفظ</button><button id="ilp-f" style="background:#b71c1c;color:#fff">🔒 احفظ واقفل نهائيًا</button>';
+  box.innerHTML='<h3>👤 بياناتي</h3><p>بتتحفظ على جهازك بس، والوزن بيتاخد لوحده من تبويب WEIGHT.</p><div class="g">'+f("name","الاسم")+f("birth","تاريخ الميلاد","date")+f("height","الطول (سم)","number")+f("tdur","مدة التمرين","number")+sel("tunit","بالـ",[["m","شهور"],["y","سنين"]])+f("days","أيام التمرين في الأسبوع","number")+sel("goal","هدفك",[["recomp","ريكومبوزيشن"],["bulk","تضخيم"],["cut","تنشيف"],["fit","لياقة"]])+'</div><h3 style="margin-top:18px">💛 من قلبك للاحتفالية</h3><p>بتظهر لك آخر يوم بس.</p><p style="color:#ffb74d">⚠️ احفظ براحتك قد ما تحب. ولما تخلص خالص دوس "احفظ واقفل نهائيًا" والشاشة دي تختفي.</p>'+ta("why","ليه بدأت الرحلة دي؟")+ta("hard","أصعب يوم عدّيته وكملت فيه")+ta("proud","أكتر حاجة فخور بيها")+ta("next","وعد للمرحلة الجاية")+ta("letter","رسالة لنفسك")+ta("thanks","الإنجاز ده إهداء لـ...")+'<label>صورة حلمك (اللبس أو الشكل اللي كان نفسك فيه — لو سبتها فاضية بتتحط الصورة الافتراضية)</label><label class="ilx-up"><input type="file" accept="image/*" id="ilp-img" hidden><span>🖼️ اختار صورة الحلم</span></label><div id="ilp-prev"></div><label>📷 صور الاحتفالية (اختار كذا صورة مرة واحدة، لحد 10)</label><label class="ilx-up"><input type="file" accept="image/*" multiple id="ilx-pi" hidden><span>📷 ➕ أضف صور</span></label><div id="ilx-ps" class="ilx-ps"></div><div id="ilx-pg" class="ilx-pg"></div><label>🎵 أغنية الاحتفالية (ملف من عندك)</label><label class="ilx-up"><input type="file" accept=".mp3,.m4a,.wav,.ogg,.aac,audio/mpeg,audio/mp3,audio/x-m4a,audio/mp4,audio/wav,audio/ogg,audio/aac" id="ilp-song" hidden><span>🎵 اختار أغنية (mp3)</span></label><div id="ilp-sn" style="font-size:13px;color:#8fd19e;margin:4px 0"></div>'+'<div id="ilx-sp"></div>'+f("sstart","تبدأ من (دقيقة:ثانية — مثال 1:05)")+'<div id="ilp-sum"></div><button id="ilp-s" style="background:#ff3d38;color:#fff">حفظ</button><button id="ilp-f" style="background:#b71c1c;color:#fff">🔒 احفظ واقفل نهائيًا</button>';
   var q=function(k){return box.querySelector('[data-k='+k+']')};q("goal").value=P.goal||"recomp";q("tunit").value=P.tunit||"m";
   function age(b){var p=b.split("-"),t=new Date(),a=t.getFullYear()-p[0];if(t.getMonth()+1<+p[1]||(t.getMonth()+1===+p[1]&&t.getDate()<+p[2]))a--;return a}
   function sum(){var h=+q("height").value,bd=q("birth").value,o=bw?"الوزن الحالي: "+bw+" كجم (من WEIGHT)<br>":"سجّل وزنك في تبويب WEIGHT وهيتاخد منه لوحده<br>";
@@ -2245,10 +2323,29 @@ function form(box){
     if(h)o+="أطول من ~"+Math.round(phi((h-170.3)/7)*100)+"% من المصريين (متوسط 170.3 سم)";
     var td=+q("tdur").value||0;if(td)o+="بقالك في الحديد: "+dur(Math.round(td*(q("tunit").value==="y"?12:1)))+"<br>";box.querySelector("#ilp-sum").innerHTML=o}
   var fi=box.querySelector("#ilp-img"),pv=box.querySelector("#ilp-prev");
-  function shp(){var u=localStorage.getItem("ironlog_dream");pv.innerHTML='<img src="'+(u||DREAM)+'" style="max-width:110px;border-radius:10px;margin-top:8px">'}
+  function shp(){var u=localStorage.getItem("ironlog_dream");pv.innerHTML='<div class="ilx-dr"><img src="'+(u||DREAM)+'">'+(u?'<button type="button" id="ilx-dx" aria-label="امسح الصورة">✕</button>':'<small>(الصورة الافتراضية)</small>')+'</div>';var x=pv.querySelector("#ilx-dx");if(x)x.onclick=function(){try{localStorage.removeItem("ironlog_dream")}catch(e){}shp()}}
   fi.onchange=function(){var f=fi.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);try{localStorage.setItem("ironlog_dream",c.toDataURL("image/jpeg",.82))}catch(e){}shp()};im.src=r.result};r.readAsDataURL(f)};shp();
   var sg=box.querySelector("#ilp-song"),sn=box.querySelector("#ilp-sn");sn.textContent=localStorage.getItem("ironlog_song_name")?"✅ محفوظة: "+localStorage.getItem("ironlog_song_name"):"";
-  sg.onchange=function(){var f=sg.files[0];if(!f)return;var nm=(f.name||"").toLowerCase(),isA=/\.(mp3|m4a|wav|ogg|aac|oga|opus|flac)$/.test(nm)||/^audio\//.test(f.type||"");if(!isA||/^video\//.test(f.type||"")){sg.value="";sn.style.color="#ff6b6b";sn.textContent="❌ ده ملف فيديو، اختار ملف صوت (mp3)";return}sn.style.color="#8fd19e";songPut(f,function(){try{localStorage.setItem("ironlog_song_name",f.name)}catch(e){}sn.textContent="✅ محفوظة: "+f.name})};
+  sg.onchange=function(){var f=sg.files[0];if(!f)return;var nm=(f.name||"").toLowerCase(),isA=/\.(mp3|m4a|wav|ogg|aac|oga|opus|flac)$/.test(nm)||/^audio\//.test(f.type||"");if(!isA||/^video\//.test(f.type||"")){sg.value="";sn.style.color="#ff6b6b";sn.textContent="❌ ده ملف فيديو، اختار ملف صوت (mp3)";return}sn.style.color="#8fd19e";songPut(f,function(){try{localStorage.setItem("ironlog_song_name",f.name)}catch(e){}sn.textContent="✅ محفوظة: "+f.name;ilxSong()})};
+  var spx=box.querySelector("#ilx-sp"),aud=null,aurl=null;
+  function ilxSong(){songGet(function(b){if(aud){aud.pause();aud=null}if(aurl){URL.revokeObjectURL(aurl);aurl=null}if(!b){spx.innerHTML="";return}
+    aurl=URL.createObjectURL(b);aud=new Audio();aud.preload="metadata";aud.src=aurl;try{aud.load()}catch(e){}
+    spx.innerHTML='<div class="ilx-sg"><div class="ilx-sgt"><button type="button" id="ilx-pl">▶</button><div><b id="ilx-tm">0:00</b> <small>/ <span id="ilx-du">--:--</span></small></div></div><input type="range" id="ilx-rg" min="0" max="100" step="1" value="0"><small style="opacity:.7">اسحب عشان تختار بتبدأ منين، وبتشتغل فورًا زي إنستجرام 🎶</small></div>';
+    var rg=spx.querySelector("#ilx-rg"),tm=spx.querySelector("#ilx-tm"),pl=spx.querySelector("#ilx-pl"),st=box.querySelector('[data-k="sstart"]');
+    function gotD(){if(aud.duration===Infinity&&!aud._fx){aud._fx=1;aud.currentTime=1e7;aud.addEventListener("timeupdate",function f(){aud.removeEventListener("timeupdate",f);aud.currentTime=0;gotD()});return}if(!isFinite(aud.duration)||!aud.duration)return;rg.max=Math.floor(aud.duration)||100;spx.querySelector("#ilx-du").textContent=ilxT(aud.duration);rg.value=ss(st.value);tm.textContent=ilxT(rg.value)}aud.addEventListener("loadedmetadata",gotD);aud.addEventListener("durationchange",gotD);aud.addEventListener("canplay",gotD);setTimeout(function(){if(!isFinite(aud.duration)||!aud.duration){rg.max=600;spx.querySelector("#ilx-du").textContent="؟";rg.value=Math.min(600,ss(st.value))}},3000);
+    rg.oninput=function(){tm.textContent=ilxT(rg.value);st.value=ilxT(rg.value)};
+    rg.onchange=function(){aud.currentTime=+rg.value;aud.play();pl.textContent="⏸"};
+    pl.onclick=function(){if(aud.paused){aud.currentTime=+rg.value;aud.play();pl.textContent="⏸"}else{aud.pause();pl.textContent="▶"}};
+    aud.onended=function(){pl.textContent="▶"};
+    st.addEventListener("input",function(){var t=ss(st.value);rg.value=t;tm.textContent=ilxT(t)})})}
+  ilxSong();
+  var pgx=box.querySelector("#ilx-pg"),pix=box.querySelector("#ilx-pi"),PL=[];
+  var prevN=0;
+  function ilxGrid(){pgx.innerHTML=(PL.length?'<div class="ilx-ph-h"><b>'+PL.length+' / 10 صور</b>'+(PL.length>1?'<button type="button" data-all="1">🗑️ مسح الكل</button>':'')+'</div><div class="ilx-tiles">'+PL.map(function(u,i){return '<div class="ilx-tile'+(i>=prevN?' nw':'')+'" style="--d:'+((i-prevN)*.08)+'s"><img src="'+u+'"><button type="button" data-i="'+i+'" aria-label="مسح الصورة">✕</button><em>'+(i+1)+'</em></div>'}).join("")+'</div>':'<small class="ilx-empty">لسه ما أضفتش صور — دوس على الزرار فوق 👆</small>');prevN=PL.length;ilxPH=PL.slice()}
+  pgx.onclick=function(e){var a=e.target.closest("button[data-all]");if(a){if(confirm("تمسح كل الصور؟")){PL=[];prevN=0;phPut([],ilxGrid)}return}var b=e.target.closest("button[data-i]");if(!b)return;var t=b.closest(".ilx-tile");if(t)t.classList.add("rm");setTimeout(function(){PL.splice(+b.dataset.i,1);prevN=PL.length;phPut(PL.slice(),ilxGrid)},220)};
+  phGet(function(a){PL=a||[];prevN=0;ilxGrid()});
+  pix.onchange=function(){var fs=[].slice.call(pix.files||[]).slice(0,10-PL.length);if(!fs.length)return;var n=0,ps=box.querySelector("#ilx-ps");ps.textContent="⏳ بجهّز "+fs.length+" صورة...";function fin(){if(++n===fs.length){phPut(PL.slice(),function(){ilxGrid();ps.textContent="✅ اتضافت!";setTimeout(function(){ps.textContent=""},1800)});pix.value=""}}
+    fs.forEach(function(f){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);try{PL.push(c.toDataURL("image/jpeg",.8))}catch(e){}fin()};im.onerror=fin;im.src=r.result};r.readAsDataURL(f)})};
   box.addEventListener("input",sum);sum();
   box.querySelector("#ilp-s").onclick=function(){var o={};box.querySelectorAll("[data-k]").forEach(function(x){o[x.dataset.k]=x.value});try{localStorage.setItem(KP,JSON.stringify(o))}catch(e){}try{ILFX.ok()}catch(e){}}
   box.querySelector("#ilp-f").onclick=function(){if(!confirm("متأكد؟ الشاشة دي هتختفي نهائيًا ومش هتعرف تفتحها تاني غير لو كلمتني."))return;box.querySelector("#ilp-s").onclick();try{localStorage.setItem("ironlog_me_lock","1")}catch(e){}seal(box,1)}}
@@ -2262,5 +2359,89 @@ setTimeout(check,2500);setInterval(check,20000);document.addEventListener("visib
 })();
 </script>
 
+<style>
+/* IronLog Wrapped+ : photos, beat-reactive motion, now-playing */
+.ilx-glow{position:absolute;inset:-25%;z-index:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,var(--a1) 0%,transparent 55%);opacity:.14;animation:ilxsp 20s linear infinite}
+.live .ilx-glow{opacity:calc(.14 + var(--beat,0)*.75)}
+@keyframes ilxsp{to{rotate:360deg}}
+.live .ilw-e{scale:calc(1 + var(--beat,0)*.2)}
+.live .ilx-pi{scale:calc(1 + var(--beat,0)*.06)}
+.live .ilw-k{scale:calc(1 + var(--beat,0)*.1)}
+.ilw .ilw-s>.ilx-ph{animation:ilxsw .95s cubic-bezier(.2,1.2,.3,1) .2s both,ilxfl 4s ease-in-out 1.3s infinite alternate;rotate:var(--r)}
+@keyframes ilxsw{from{opacity:0;transform:translateY(70%) rotate(26deg) scale(.45)}60%{transform:translateY(-3%) rotate(-5deg) scale(1.05)}to{opacity:1;transform:none}}
+@keyframes ilxfl{to{translate:0 -12px;rotate:calc(var(--r)*-.6)}}
+.ilx-pi{margin-top:18px;position:relative;background:#fff;padding:10px 10px 40px;border-radius:6px;box-shadow:0 20px 55px rgba(0,0,0,.5);transition:scale .08s}
+.ilx-pi::before{content:"";position:absolute;top:-13px;left:50%;width:78px;height:24px;margin-left:-39px;background:rgba(255,255,255,.6);rotate:-4deg;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.ilx-im{overflow:hidden;border-radius:2px}
+.ilx-im img{display:block;max-width:70vw;max-height:35vh;object-fit:cover;animation:ilxkb 8s ease-out both}
+@keyframes ilxkb{from{scale:1;translate:0 0}to{scale:1.14;translate:-2% -2%}}
+.ilx-col{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:340px}
+.ilx-col.n2,.ilx-col.n4{grid-template-columns:repeat(2,1fr)}
+.ilx-col i{display:block;aspect-ratio:1;background:#fff;padding:5px;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);rotate:var(--r);animation:ilxpop .7s cubic-bezier(.2,1.5,.3,1) calc(.4s + var(--i)*.14s) both,ilxfl 3.5s ease-in-out calc(1.6s + var(--i)*.25s) infinite alternate}
+.ilx-col img{width:100%;height:100%;object-fit:cover;display:block;border-radius:3px}
+@keyframes ilxpop{from{opacity:0;scale:0;rotate:-45deg}to{opacity:1;scale:1}}
+.ilx-bars{direction:ltr;display:flex;align-items:flex-end;gap:8px;height:190px;width:100%;max-width:340px}
+.ilx-bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.ilx-bars i{width:100%;height:var(--h);background:var(--fg);border-radius:8px 8px 3px 3px;transform-origin:bottom;animation:ilxgr .9s cubic-bezier(.2,1.3,.3,1) both}
+.ilx-bars div:last-child i{background:var(--a1)}
+@keyframes ilxgr{from{transform:scaleY(0)}}
+.ilx-np{position:absolute;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:7;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:30px;background:var(--fg);color:var(--bg);font-size:12px;font-weight:700;pointer-events:none;animation:ilxin .6s cubic-bezier(.2,1.4,.3,1) 1s both;scale:calc(1 + var(--beat,0)*.08)}
+@keyframes ilxin{from{opacity:0;transform:translateY(30px)}}
+.ilx-nb{display:flex;gap:2px;align-items:flex-end;height:14px}
+.ilx-nb i{width:3px;height:100%;background:var(--a1);border-radius:2px;transform-origin:bottom;animation:eq .5s ease-in-out infinite alternate}
+.ilx-nb i:nth-child(2){animation-duration:.7s}.ilx-nb i:nth-child(3){animation-duration:.4s}
+.ilx-nt{display:block;max-width:150px;overflow:hidden;white-space:nowrap;direction:ltr}
+.ilx-nt b{display:inline-block}.ilx-nt.mq b{padding-inline-end:30px;animation:ilxmq 9s linear infinite}
+@keyframes ilxmq{to{transform:translateX(-100%)}}
+.ilx-pg{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.ilx-pg div{position:relative}.ilx-pg img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}
+.ilx-pg button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#ff3d38;color:#fff;font-size:12px;padding:0}
+.ilx-sg{background:#0b0b0d;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;margin:6px 0}
+.ilx-sgt{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.ilx-sgt button{width:42px;height:42px;border-radius:50%;border:none;background:#1ed760;color:#000;font-size:16px;padding:0}
+#ilx-rg{width:100%;accent-color:#1ed760}
+</style>
+<style>
+.ilx-up{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0;padding:14px 18px;border-radius:14px;cursor:pointer;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#ff3d38,#ff9800);box-shadow:0 6px 18px rgba(255,61,56,.35);transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.ilx-up:active{transform:scale(.96);box-shadow:0 2px 8px rgba(255,61,56,.3)}
+.ilx-up input{display:none}
+.ilx-ps{min-height:18px;font-size:13px;color:#8fd19e;margin:2px 0}
+.ilx-ph-h{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px;font-size:13px}
+.ilx-ph-h button{border:1px solid rgba(255,61,56,.5);background:rgba(255,61,56,.12);color:#ff6b6b;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.ilx-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
+.ilx-tile{position:relative;aspect-ratio:1;border-radius:16px;overflow:visible;transition:transform .22s,opacity .22s}
+.ilx-tile img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block;border:2px solid rgba(255,255,255,.14);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.ilx-tile.nw{animation:ilxtp .5s cubic-bezier(.2,1.5,.3,1) var(--d,0s) both}
+.ilx-tile.rm{transform:scale(.3) rotate(-14deg);opacity:0}
+@keyframes ilxtp{from{opacity:0;transform:scale(.3) rotate(-12deg)}}
+.ilx-tile button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:2px solid #0b0b0d;background:#ff3d38;color:#fff;font-size:13px;font-weight:900;cursor:pointer;padding:0;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.ilx-tile em{position:absolute;bottom:6px;left:6px;min-width:20px;height:20px;border-radius:10px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.ilx-empty{display:block;opacity:.6;padding:8px 0}
+#ilx-rg{direction:ltr}
+</style>
+<style>
+.ilme label.ilx-up{display:flex!important;color:#fff!important;font-size:16px!important;font-weight:800!important;opacity:1!important;letter-spacing:0!important;margin:8px 0!important}
+.ilx-up span{color:#fff!important;font-size:16px!important;font-weight:800!important;opacity:1!important}
+.ilx-ph-h b{font-size:14px;white-space:nowrap}
+.ilme .ilx-ph-h button{width:auto!important;min-width:0;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:4px;margin:0}
+.ilme .ilx-tile button{width:28px!important}
+</style>
+<style>
+.ilme .ilx-ph-h{display:flex!important;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 14px!important;padding:0!important}
+.ilme .ilx-ph-h b,.ilme .ilx-ph-h button{position:static!important;float:none!important;margin:0!important;transform:none!important;line-height:1.4}
+</style>
+<style>
+/* light, subtle look */
+.ilme label.ilx-up{background:rgba(255,255,255,.04)!important;border:1.5px dashed rgba(255,255,255,.22)!important;box-shadow:none!important;color:#d8d8dc!important;font-size:14px!important;font-weight:600!important;padding:11px 14px!important;border-radius:12px!important}
+.ilme label.ilx-up span{color:#d8d8dc!important;font-size:14px!important;font-weight:600!important}
+.ilme label.ilx-up:active{background:rgba(255,255,255,.09)!important;transform:scale(.98)}
+.ilx-tile img{border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;border-radius:14px!important}
+.ilme .ilx-tile button{top:6px!important;right:6px!important;width:24px!important;height:24px!important;font-size:11px!important;background:rgba(0,0,0,.55)!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;color:#fff!important;backdrop-filter:blur(4px)}
+.ilme .ilx-ph-h button{background:none!important;border:none!important;color:#ff7b77!important;font-weight:600!important;padding:4px 6px!important}
+.ilx-dr{position:relative;display:inline-block;margin-top:8px}
+.ilx-dr img{display:block;max-width:110px;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
+.ilx-dr small{display:block;opacity:.55;margin-top:4px;font-size:11px}
+.ilme .ilx-dr button{position:absolute!important;top:6px;right:6px;width:24px!important;height:24px;padding:0;border-radius:50%;font-size:11px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);color:#fff;cursor:pointer}
+</style>
 </body>
 </html>
